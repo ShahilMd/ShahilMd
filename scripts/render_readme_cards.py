@@ -23,15 +23,15 @@ OUTPUT_DIR = ROOT / "cards"
 CACHE_DIR = ROOT / ".cache" / "profile-fonts"
 STATIC = os.environ.get("STATIC", "").strip().lower() in {"1", "true", "yes"}
 
-INK = "#24231f"
-MUTED = "#77746d"
-CANVAS = "#f5f2eb"
-PANEL = "#fffdf8"
-LINE = "#e5dfd4"
-CYAN = "#344bd2"
-BLUE = "#344bd2"
-RED = "#c94d42"
-YELLOW = "#c99b25"
+INK = "#f4f2ed"
+MUTED = "#a5a8b0"
+CANVAS = "#15181e"
+PANEL = "#20242c"
+LINE = "#353b46"
+CYAN = "#657cff"
+BLUE = "#657cff"
+RED = "#d9342c"
+YELLOW = "#ffc928"
 FONT_SOURCES = {
     "serif": (
         "https://raw.githubusercontent.com/google/fonts/main/ofl/instrumentserif/InstrumentSerif-Regular.ttf",
@@ -84,7 +84,7 @@ TILES = [
         "eyebrow": "BUILD",
         "title": "Make useful things.",
         "detail": "Ideas into working products.",
-        "accent": CYAN,
+        "accent": "#3e55e0",
         "text": "#ffffff",
         "muted_text": "#e5eaff",
         "url_label": "PROJECTS",
@@ -420,14 +420,14 @@ def render_repo(fonts: dict[str, str], repo: dict[str, str], index: int) -> None
 
 def contribution_level(count: int, maximum: int) -> tuple[str, float]:
     if count <= 0:
-        return "#ebe7df", 1
+        return "#292e37", 1
     ratio = count / max(1, maximum)
     if ratio < 0.25:
-        return "#d9def3", 1
+        return "#303b72", 1
     if ratio < 0.5:
-        return "#aab5e8", 1
+        return "#3e51ad", 1
     if ratio < 0.75:
-        return "#6f80d6", 1
+        return "#5368d4", 1
     return CYAN, 1
 
 
@@ -468,7 +468,7 @@ def render_contributions(fonts: dict[str, str], days: list[tuple[date, int]]) ->
                 )
     legend = []
     legend_x = 696
-    for index, color in enumerate(("#ebe7df", "#d9def3", "#aab5e8", "#6f80d6", CYAN)):
+    for index, color in enumerate(("#292e37", "#303b72", "#3e51ad", "#5368d4", CYAN)):
         legend.append(
             f'<rect x="{legend_x + index * 17}" y="209" width="10" height="10" rx="2" fill="{color}"/>'
         )
