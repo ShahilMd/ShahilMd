@@ -1,6 +1,6 @@
 <p align="center">
   <a href="https://github.com/ShahilMd">
-    <img src="./cards/hero.svg" width="100%" alt="Md Shahil — crafting clean code and scalable solutions" />
+    <img src="./cards/hero.svg" width="100%" alt="Md Shahil — crafting clean code and scalable solutions, with an ASCII portrait" />
   </a>
 </p>
 
@@ -37,6 +37,7 @@
 </p>
 
 <p align="center">
+  <a href="https://workxshahil.in">Portfolio</a> ·
   <a href="mailto:shahil.connect@gmail.com">Email</a> ·
   <a href="https://www.linkedin.com/in/web-dev-md-shahil">LinkedIn</a> ·
   <a href="https://x.com/MdShahil220">X</a>

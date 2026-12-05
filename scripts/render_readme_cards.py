@@ -16,6 +16,8 @@ from collections import defaultdict
 from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 
+from PIL import Image
+
 
 ROOT = Path(__file__).resolve().parents[1]
 DATA_FILE = ROOT / "data" / "contributions.json"
@@ -124,7 +126,8 @@ def get_fonts() -> dict[str, str]:
     CACHE_DIR.mkdir(parents=True, exist_ok=True)
     if not shutil.which("pyftsubset"):
         raise RuntimeError(
-            "pyftsubset is required. Install it with: python -m pip install fonttools brotli"
+            "Rendering needs font subsetting and Pillow. Install them with: "
+            "python -m pip install fonttools brotli pillow"
         )
 
     fonts: dict[str, str] = {}
@@ -158,12 +161,32 @@ def get_fonts() -> dict[str, str]:
     return fonts
 
 
-def get_avatar_data_uri() -> str:
+def make_ascii_portrait(columns: int = 64, rows: int = 32) -> list[str]:
     avatar_path = ROOT / "assets" / "shahil-avatar.jpg"
     if not avatar_path.exists():
-        return ""
-    encoded = base64.b64encode(avatar_path.read_bytes()).decode("ascii")
-    return f"data:image/jpeg;base64,{encoded}"
+        return []
+
+    ramp = " .:-=+*#%@"
+    with Image.open(avatar_path) as source:
+        image = source.convert("RGB").resize(
+            (columns, rows), Image.Resampling.LANCZOS
+        )
+
+    lines: list[str] = []
+    for y in range(rows):
+        chars: list[str] = []
+        for x in range(columns):
+            red, green, blue = image.getpixel((x, y))
+            # Remove the avatar's red backdrop so the portrait reads cleanly on dark.
+            if red > 125 and red > green * 1.5 and green < 95 and blue < 115:
+                chars.append(" ")
+                continue
+            luminance = round(0.2126 * red + 0.7152 * green + 0.0722 * blue)
+            # Keep dark details visible; the white glyph density carries the shading.
+            ramp_index = 1 + round(luminance / 255 * (len(ramp) - 2))
+            chars.append(ramp[ramp_index])
+        lines.append("".join(chars))
+    return lines
 
 
 def stylesheet(fonts: dict[str, str], extra: str = "") -> str:
@@ -189,6 +212,7 @@ def stylesheet(fonts: dict[str, str], extra: str = "") -> str:
       .mono {{ font-family: 'Geist Mono', 'Courier New', monospace; }}
       .reveal {{ opacity: 0; animation: rise .75s cubic-bezier(.2,.8,.2,1) both; }}
       @keyframes rise {{ from {{ opacity: 0; transform: translateY(14px); }} to {{ opacity: 1; transform: translateY(0); }} }}
+      @keyframes print {{ from {{ opacity: 0; }} to {{ opacity: .94; }} }}
       @keyframes blink {{ 50% {{ opacity: .35; }} }}
       .cursor {{ animation: blink 1.15s steps(2, start) infinite; }}
       {reduced}
@@ -224,19 +248,14 @@ def motion_tag(tag: str) -> str:
 
 
 def render_hero(fonts: dict[str, str]) -> None:
-    avatar = get_avatar_data_uri()
-    portrait = (
-        f"""
-        <defs><clipPath id="portraitClip"><circle cx="756" cy="113" r="77"/></clipPath></defs>
-        <circle cx="756" cy="113" r="84" fill="{PANEL}" stroke="{LINE}" stroke-width="1.5"/>
-        <image href="{avatar}" x="679" y="36" width="154" height="154" preserveAspectRatio="xMidYMid slice" clip-path="url(#portraitClip)"/>
-        <circle cx="756" cy="113" r="77" fill="none" stroke="{CYAN}" stroke-opacity=".3"/>
-        """
-        if avatar
-        else f'<circle cx="756" cy="113" r="77" fill="{PANEL}" stroke="{LINE}"/>'
+    portrait = "".join(
+        f'<text class="reveal ascii-row mono" xml:space="preserve" x="648" y="{40 + row * 6.2:.1f}" '
+        f'font-size="5.6" font-weight="600" fill="{INK}" '
+        f'style="animation-name:print;animation-duration:.1s;animation-delay:{.08 + row * .01:.3f}s;animation-timing-function:steps(1,end);animation-fill-mode:both">{esc(line)}</text>'
+        for row, line in enumerate(make_ascii_portrait())
     )
     body = f"""
-      <circle cx="756" cy="113" r="112" fill="{CYAN}" fill-opacity=".035"/>
+      <circle cx="756" cy="135" r="119" fill="{CYAN}" fill-opacity=".025"/>
       <text x="54" y="51" class="mono" font-size="10" letter-spacing="1.7" fill="{MUTED}">
         FULL-STACK DEVELOPER <tspan fill="{CYAN}">/</tspan> KOLKATA, INDIA
       </text>
@@ -256,11 +275,11 @@ def render_hero(fonts: dict[str, str]) -> None:
         </text>
       </g>
       {portrait}
-      <text x="756" y="219" class="mono" font-size="9" letter-spacing="1.1" text-anchor="middle" fill="{MUTED}">
-        HELLO FROM INDIA
+      <text x="756" y="258" class="mono" font-size="9" letter-spacing="1.1" text-anchor="middle" fill="{MUTED}">
+        ASCII PORTRAIT
       </text>
     """
-    save_card("hero.svg", document(880, 242, body, fonts))
+    save_card("hero.svg", document(880, 286, body, fonts))
 
 
 def read_contributions() -> list[tuple[date, int]]:
