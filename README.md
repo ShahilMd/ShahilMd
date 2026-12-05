@@ -18,6 +18,8 @@
   <a href="https://github.com/ShahilMd?tab=repositories"><img src="./cards/learn.svg" width="32.5%" alt="Learn — browse what I am exploring" /></a>
 </p>
 
+<h2 align="left"><em>What I'm building</em></h2>
+
 <p align="center">
   <a href="https://github.com/ShahilMd/Worksphere"><img src="./cards/repo-worksphere.svg" width="100%" alt="Worksphere — an organizational task management platform with real-time collaboration" /></a>
 </p>

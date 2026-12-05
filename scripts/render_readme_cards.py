@@ -81,28 +81,34 @@ REPOSITORIES = [
 TILES = [
     {
         "file": "build.svg",
-        "eyebrow": "01 / BUILD",
+        "eyebrow": "BUILD",
         "title": "Make useful things.",
-        "detail": "Ideas into working products",
+        "detail": "Ideas into working products.",
         "accent": CYAN,
+        "text": "#ffffff",
+        "muted_text": "#e5eaff",
         "url_label": "PROJECTS",
         "url": "https://github.com/ShahilMd?tab=repositories",
     },
     {
         "file": "connect.svg",
-        "eyebrow": "02 / CONNECT",
-        "title": "Let's talk code.",
+        "eyebrow": "CONNECT",
+        "title": "Create together.",
         "detail": "Open to good conversations",
         "accent": RED,
+        "text": "#ffffff",
+        "muted_text": "#ffe5e2",
         "url_label": "LINKEDIN",
         "url": "https://www.linkedin.com/in/web-dev-md-shahil",
     },
     {
         "file": "learn.svg",
-        "eyebrow": "03 / LEARN",
+        "eyebrow": "LEARN",
         "title": "Stay curious.",
         "detail": "TypeScript / Next.js / systems",
         "accent": YELLOW,
+        "text": "#24231f",
+        "muted_text": "#4b4022",
         "url_label": "EXPLORE",
         "url": "https://github.com/ShahilMd?tab=repositories",
     },
@@ -311,7 +317,7 @@ def streaks(days: list[tuple[date, int]]) -> tuple[int, int, int, int, str]:
 
     busiest_count = max((count for _, count in days), default=0)
     busiest_date = next((day for day, count in reversed(days) if count == busiest_count), None)
-    busiest_label = busiest_date.strftime("%a") if busiest_date and busiest_count else "n/a"
+    busiest_label = busiest_date.strftime("%A") if busiest_date and busiest_count else "n/a"
     return len(active), current, longest, busiest_count, busiest_label
 
 
@@ -319,74 +325,78 @@ def render_activity(fonts: dict[str, str], days: list[tuple[date, int]]) -> None
     months = calendar_months(days)
     active, current_streak, longest_streak, busiest_count, busiest_label = streaks(days)
     total = sum(count for _, count in days)
-    chart_left, chart_width = 54, 770
-    baseline = 174
-    bar_gap = 13
+    chart_left, chart_width = 54, 556
+    baseline = 272
+    bar_gap = 12
     bar_width = (chart_width - (len(months) - 1) * bar_gap) / len(months)
     max_value = max((value for _, value in months), default=0)
+    best_month = max(range(len(months)), key=lambda index: months[index][1]) if max_value else -1
     bars: list[str] = []
     labels: list[str] = []
     for index, (month, value) in enumerate(months):
         x = chart_left + index * (bar_width + bar_gap)
-        bar_height = (value / max_value * 66) if max_value else 2
+        bar_height = (value / max_value * 112) if max_value else 3
         y = baseline - bar_height
-        best = value == max_value and value > 0
+        best = index == best_month
         delay = 2.4 + index * 0.045
         bars.append(
             f'<rect class="bar reveal" style="animation-delay:{delay:.3f}s" '
             f'x="{x:.1f}" y="{y:.1f}" width="{bar_width:.1f}" height="{bar_height:.1f}" '
-            f'rx="4" fill="{CYAN if best else BLUE}" fill-opacity="{1 if best else .57}"/>'
+            f'rx="5" fill="{CYAN if best else INK if value else LINE}"/>'
         )
+        if best:
+            bars.append(
+                f'<text x="{x + bar_width / 2:.1f}" y="{y - 10:.1f}" class="mono" '
+                f'font-size="10" text-anchor="middle" fill="{CYAN}">{value:,}</text>'
+            )
         labels.append(
-            f'<text x="{x + bar_width / 2:.1f}" y="194" text-anchor="middle" '
+            f'<text x="{x + bar_width / 2:.1f}" y="294" text-anchor="middle" '
             f'class="mono" font-size="9" fill="{MUTED}">{calendar.month_abbr[month.month].upper()}</text>'
         )
-    stats = [
-        ("CURRENT STREAK", f"{current_streak} days" if days else "n/a"),
-        ("ACTIVE DAYS", str(active) if days else "n/a"),
-        ("LONGEST STREAK", f"{longest_streak} days" if days else "n/a"),
-        ("BUSIEST DAY", f"{busiest_label} / {busiest_count}" if days else "n/a"),
-    ]
-    stat_markup: list[str] = []
-    for i, (label, value) in enumerate(stats):
-        x = 54 + i * 194
-        stat_markup.append(
-            f'<text x="{x}" y="226" class="mono" font-size="8" letter-spacing=".7" fill="{MUTED}">{esc(label)}</text>'
-            f'<text x="{x}" y="251" class="sans" font-size="16" font-weight="600" fill="{INK}">{esc(value)}</text>'
-        )
+    current_value = f"{current_streak} days" if days else "n/a"
+    longest_value = f"{longest_streak} days longest" if days else "Longest streak n/a"
+    active_value = f"{active} / {len(days)}" if days else "n/a"
+    busiest_value = f"{busiest_count}" if days else "n/a"
     body = f"""
-      <text x="50" y="36" class="mono" font-size="9" letter-spacing="1.5" fill="{MUTED}">ACTIVITY / LAST 12 MONTHS</text>
-      <text x="54" y="68" class="serif" font-size="27" fill="{INK}">By the month</text>
-      <text x="827" y="52" class="mono" font-size="10" text-anchor="end" fill="{MUTED}">{f"{total:,} CONTRIBUTIONS" if days else "AWAITING FIRST SYNC"}</text>
-      <path d="M54 {baseline}H824" stroke="{LINE}" stroke-width="1"/>
+      <text x="48" y="48" class="mono" font-size="10" letter-spacing="1.4" fill="{MUTED}">THE LAST 12 MONTHS ON GITHUB</text>
+      <text x="50" y="105" class="serif" font-size="48" fill="{INK}">
+        {f"{total:,}" if days else "n/a"} <tspan font-style="italic">contributions</tspan>
+      </text>
+      <text x="832" y="48" class="mono" font-size="9" text-anchor="end" fill="{MUTED}">{("UPDATED DAILY" if days else "AWAITING FIRST SYNC")}</text>
+      <path d="M54 {baseline}H610" stroke="{LINE}" stroke-width="1"/>
       {''.join(bars)}
       {''.join(labels)}
-      <path d="M54 210H824" stroke="{LINE}" stroke-width="1"/>
-      {''.join(stat_markup)}
-      <text x="54" y="282" class="sans" font-size="10" fill="{MUTED}">
-        {("Live contribution data appears after the first scheduled refresh." if not days else "A little consistency goes a long way.")}
-      </text>
+      <text x="663" y="102" class="serif" font-size="38" fill="{INK}">{esc(current_value)}</text>
+      <text x="665" y="124" class="sans" font-size="11" fill="{MUTED}">current streak</text>
+      <text x="665" y="145" class="sans" font-size="11" fill="{MUTED}">{esc(longest_value)}</text>
+      <path d="M660 160H832" stroke="{LINE}" stroke-width="1"/>
+      <text x="663" y="204" class="serif" font-size="34" fill="{INK}">{esc(active_value)}</text>
+      <text x="665" y="226" class="sans" font-size="11" fill="{MUTED}">days with a contribution</text>
+      <path d="M660 242H832" stroke="{LINE}" stroke-width="1"/>
+      <text x="663" y="282" class="serif" font-size="36" fill="{INK}">{esc(busiest_value)}</text>
+      <text x="665" y="305" class="sans" font-size="11" fill="{MUTED}">{esc(busiest_label)} / busiest day</text>
     """
-    save_card("activity.svg", document(880, 298, body, fonts))
+    save_card("activity.svg", document(880, 326, body, fonts))
 
 
 def render_tile(fonts: dict[str, str], tile: dict[str, str], index: int) -> None:
     accent = tile["accent"]
+    text_color = tile["text"]
+    muted_text = tile["muted_text"]
     body = f"""
-      <rect x="1" y="1" width="284" height="142" rx="21" fill="{PANEL}" stroke="{LINE}"/>
-      <rect x="20" y="20" width="31" height="3" rx="1.5" fill="{accent}"/>
-      <text x="20" y="45" class="mono" font-size="9" letter-spacing="1.2" fill="{MUTED}">{esc(tile['eyebrow'])}</text>
+      <rect x="1" y="1" width="284" height="208" rx="19" fill="{accent}"/>
+      <text x="22" y="38" class="mono" font-size="10" letter-spacing="1.3" fill="{text_color}">{esc(tile['eyebrow'])}</text>
+      <text x="254" y="38" class="sans" font-size="16" text-anchor="middle" fill="{text_color}">-&gt;</text>
       <g class="reveal" style="animation-delay:{3.75 + index * .16:.2f}s">
-        <text x="20" y="81" class="serif" font-size="24" fill="{INK}">{esc(tile['title'])}</text>
-        <text x="20" y="103" class="sans" font-size="11" fill="{MUTED}">{esc(tile['detail'])}</text>
+        <text x="22" y="109" class="serif" font-size="26" font-style="italic" fill="{text_color}">{esc(tile['title'])}</text>
+        <text x="22" y="145" class="sans" font-size="11" fill="{muted_text}">{esc(tile['detail'])}</text>
       </g>
-      <text x="20" y="128" class="mono" font-size="9" letter-spacing=".8" fill="{accent}">{esc(tile['url_label'])} <tspan class="arrow">-&gt;</tspan></text>
-      <circle cx="251" cy="45" r="14" fill="{accent}" fill-opacity=".09" stroke="{accent}" stroke-opacity=".35"/>
-      <path d="M246 45h10m-4-4 4 4-4 4" stroke="{accent}" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
-      {motion_tag(f'<circle class="motion-only" cx="251" cy="45" r="14" fill="none" stroke="{accent}" stroke-opacity=".6"><animate attributeName="r" values="14;24;14" dur="3.2s" repeatCount="indefinite"/><animate attributeName="opacity" values=".65;0;.65" dur="3.2s" repeatCount="indefinite"/></circle>')}
+      <path d="M22 179H264" stroke="{text_color}" stroke-opacity=".28"/>
+      <text x="22" y="198" class="mono" font-size="9" letter-spacing=".8" fill="{text_color}">{esc(tile['url_label'])} <tspan class="arrow">-&gt;</tspan></text>
+      {motion_tag(f'<circle class="motion-only" cx="254" cy="33" r="14" fill="none" stroke="{text_color}" stroke-opacity=".7"><animate attributeName="r" values="14;22;14" dur="3.2s" repeatCount="indefinite"/><animate attributeName="opacity" values=".65;0;.65" dur="3.2s" repeatCount="indefinite"/></circle>')}
     """
     extra = ".arrow { transition: transform .3s ease; }"
-    save_card(tile["file"], document(286, 145, body, fonts, extra))
+    save_card(tile["file"], document(286, 210, body, fonts, extra))
 
 
 def render_repo(fonts: dict[str, str], repo: dict[str, str], index: int) -> None:
