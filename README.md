@@ -1,6 +1,6 @@
 <p align="center">
-  <a href="https://github.com/ShahilMd">
-    <img src="./cards/hero.svg" width="100%" alt="Md Shahil — crafting clean code and scalable solutions, with an ASCII portrait" />
+  <a href="https://workxshahil.in">
+    <img src="./cards/hero.svg" width="100%" alt="Md Shahil — crafting clean code and scalable solutions. Portfolio: workxshahil.in" />
   </a>
 </p>
 
