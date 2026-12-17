@@ -1,6 +1,6 @@
 <p align="center">
   <a href="https://workxshahil.in">
-    <img src="./cards/hero.svg" width="100%" alt="Md Shahil — crafting clean code and scalable solutions. Portfolio: workxshahil.in" />
+    <img src="./cards/hero.svg" width="100%" alt="Md Shahil — Backend engineer who loves learning and understanding the internals of system. I build with TypeScript, Python, FastAPI NestJS, and PostgreSQL, with a focus on backend architecture, scalable APIs, database engineering, and production-grade systems. Portfolio: workxshahil.in" />
   </a>
 </p>
 
